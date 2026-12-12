@@ -44,6 +44,12 @@ config FONT_8x16
 
 	  If unsure, say Y.
 
+config FONT_COSMOS24x48
+	bool "Cosmo console 24x48 font" if FONTS
+	depends on FRAMEBUFFER_CONSOLE
+	help
+	  VGA 8x16 glyphs scaled for the Cosmo Communicator display.
+
 config FONT_6x11
 	bool "Mac console 6x11 font (not supported by all drivers)" if FONTS
 	depends on FRAMEBUFFER_CONSOLE || STI_CONSOLE || DRM_PANIC

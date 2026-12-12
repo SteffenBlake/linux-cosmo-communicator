@@ -1,0 +1,20 @@
+[submodule "drivers/misc/mediatek/connectivity/common"]
+	path = drivers/misc/mediatek/connectivity/common
+	url = https://github.com/SteffenBlake/mediatek-connectivity-common-cosmo-communicator.git
+	branch = cosmo-6.12
+[submodule "drivers/misc/mediatek/connectivity/wlan/core/gen3"]
+	path = drivers/misc/mediatek/connectivity/wlan/core/gen3
+	url = https://github.com/SteffenBlake/mediatek-wlan-core-gen3-cosmo-communicator.git
+	branch = cosmo-6.12
+[submodule "vendor/mediatek-platform"]
+	path = vendor/mediatek-platform
+	url = https://github.com/SteffenBlake/mediatek-kernel-mtk-cosmo-communicator.git
+	branch = cosmo-6.12
+[submodule "drivers/misc/mediatek/connectivity/wlan/adaptor"]
+	path = drivers/misc/mediatek/connectivity/wlan/adaptor
+	url = https://github.com/SteffenBlake/mediatek-wlan-adaptor-cosmo-communicator.git
+	branch = cosmo-6.12
+[submodule "vendor/planet-cosmo"]
+	path = vendor/planet-cosmo
+	url = https://github.com/SteffenBlake/cosmo-android-kernel-linux-port.git
+	branch = cosmo-6.12

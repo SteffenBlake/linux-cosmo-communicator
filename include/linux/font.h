@@ -35,9 +35,11 @@ struct font_desc {
 #define FONT6x10_IDX	10
 #define TER16x32_IDX	11
 #define FONT6x8_IDX	12
+#define COSMOS24x48_IDX	13
 
 extern const struct font_desc	font_vga_8x8,
 			font_vga_8x16,
+			font_cosmos24x48,
 			font_pearl_8x8,
 			font_vga_6x11,
 			font_7x14,

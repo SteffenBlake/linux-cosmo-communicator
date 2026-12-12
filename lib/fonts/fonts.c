@@ -27,6 +27,9 @@ static const struct font_desc *fonts[] = {
 #ifdef CONFIG_FONT_8x16
 	&font_vga_8x16,
 #endif
+#ifdef CONFIG_FONT_COSMOS24x48
+	&font_cosmos24x48,
+#endif
 #ifdef CONFIG_FONT_6x11
 	&font_vga_6x11,
 #endif
@@ -119,6 +122,11 @@ const struct font_desc *get_default_font(int xres, int yres,
 	cc = -10000;
 	for (i = 0; i < num_fonts; i++) {
 		f = fonts[i];
+		/* Tall built-ins are explicit boot-font choices; the automatic
+		 * selection API represents supported heights in a 32-bit mask.
+		 */
+		if (f->width > 32 || f->height > 32)
+			continue;
 		c = f->pref;
 #if defined(__mc68000__)
 #ifdef CONFIG_FONT_PEARL_8x8

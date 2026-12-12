@@ -97,3 +97,12 @@ obj-$(CONFIG_SAMPLES)	+= samples/
 obj-$(CONFIG_NET)	+= net/
 obj-y			+= virt/
 obj-y			+= $(ARCH_DRIVERS)
+
+ifneq ($(filter y m,$(CONFIG_DRM_PANEL_PLANET_NT36672)),)
+ifeq ($(wildcard $(srctree)/vendor/planet-cosmo/linux-port/display/Kbuild),)
+$(error Missing Planet display source; initialize kernel submodules)
+endif
+endif
+obj-$(CONFIG_DRM_PANEL_PLANET_NT36672) += vendor/planet-cosmo/linux-port/display/
+
+obj-$(CONFIG_MTK_COMBO) += vendor/mediatek-platform/linux-port/

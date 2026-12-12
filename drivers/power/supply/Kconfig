@@ -1018,4 +1018,10 @@ config FUEL_GAUGE_MM8013
 	  the state of charge, temperature, cycle count, actual and design
 	  capacity, etc.
 
+config BATTERY_COSMO_FG
+	tristate "Planet Cosmo MT6358 fuel gauge"
+	depends on MFD_MT6397 && IIO
+	help
+	  Read battery state from the MT6358 gauge and MT6370 ADC.
+
 endif # POWER_SUPPLY

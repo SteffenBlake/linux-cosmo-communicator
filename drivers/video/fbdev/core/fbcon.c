@@ -169,6 +169,7 @@ static int info_idx = -1;
 static int initial_rotation = -1;
 static int fbcon_has_sysfs;
 static int margin_color;
+unsigned int fbcon_padding;
 
 static const struct consw fb_con;
 
@@ -431,6 +432,12 @@ static int __init fb_console_setup(char *this_opt)
 		return 1;
 
 	while ((options = strsep(&this_opt, ",")) != NULL) {
+		if (!strncmp(options, "padding:", 8)) {
+			/* One-cell inset for the Cosmo's rotated console. */
+			fbcon_padding = min(simple_strtoul(options + 8, NULL, 0), 1UL);
+			continue;
+		}
+
 		if (!strncmp(options, "font:", 5)) {
 			strscpy(fontname, options + 5, sizeof(fontname));
 			continue;
@@ -1009,6 +1016,8 @@ static const char *fbcon_startup(void)
 	rows = FBCON_SWAP(par->rotate, info->var.yres, info->var.xres);
 	cols /= vc->vc_font.width;
 	rows /= vc->vc_font.height;
+	cols = max_t(int, 1, cols - 2 * (int)fbcon_cell_padding(par));
+	rows = max_t(int, 1, rows - 2 * (int)fbcon_cell_padding(par));
 	vc_resize(vc, cols, rows);
 
 	pr_debug("mode:   %s\n", info->fix.id);
@@ -1116,6 +1125,8 @@ static void fbcon_init(struct vc_data *vc, bool init)
 	new_rows = FBCON_SWAP(par->rotate, info->var.yres, info->var.xres);
 	new_cols /= vc->vc_font.width;
 	new_rows /= vc->vc_font.height;
+	new_cols = max_t(int, 1, new_cols - 2 * (int)fbcon_cell_padding(par));
+	new_rows = max_t(int, 1, new_rows - 2 * (int)fbcon_cell_padding(par));
 
 	/*
 	 * We must always set the mode. The mode of the previous console
@@ -1424,6 +1435,8 @@ static void fbcon_set_disp(struct fb_info *info, struct fb_var_screeninfo *var,
 	rows = FBCON_SWAP(par->rotate, info->var.yres, info->var.xres);
 	cols /= vc->vc_font.width;
 	rows /= vc->vc_font.height;
+	cols = max_t(int, 1, cols - 2 * (int)fbcon_cell_padding(par));
+	rows = max_t(int, 1, rows - 2 * (int)fbcon_cell_padding(par));
 	ret = vc_resize(vc, cols, rows);
 
 	if (con_is_visible(vc) && !ret)
@@ -2016,6 +2029,9 @@ static void updatescrollmode(struct fbcon_display *p,
 	if ((yres % fh) && (vyres % fh < yres % fh))
 		p->vrows--;
 
+	if (fbcon_cell_padding(par))
+		p->vrows = vc->vc_rows;
+
 	/* update scrollmode in case hardware acceleration is used */
 	updatescrollmode_accel(p, info, vc);
 }
@@ -2050,6 +2066,8 @@ static int fbcon_resize(struct vc_data *vc, unsigned int width,
 			return -EINVAL;
 	}
 
+	width += 2 * fbcon_cell_padding(par);
+	height += 2 * fbcon_cell_padding(par);
 	virt_w = FBCON_SWAP(par->rotate, width, height);
 	virt_h = FBCON_SWAP(par->rotate, height, width);
 	virt_fw = FBCON_SWAP(par->rotate, vc->vc_font.width, vc->vc_font.height);
@@ -2329,18 +2347,15 @@ static int fbcon_get_font(struct vc_data *vc, struct console_font *font, unsigne
 			fontdata += j;
 		}
 	} else if (font->width <= 24) {
-		if (font->charcount * (vc->vc_font.height * sizeof(u32)) > FNTSIZE(fontdata))
+		j = vc->vc_font.height * 3;
+		if (font->charcount * j > FNTSIZE(fontdata))
 			return -EINVAL;
 
 		for (i = 0; i < font->charcount; i++) {
-			for (j = 0; j < vc->vc_font.height; j++) {
-				*data++ = fontdata[0];
-				*data++ = fontdata[1];
-				*data++ = fontdata[2];
-				fontdata += sizeof(u32);
-			}
-			memset(data, 0, 3 * (vpitch - j));
-			data += 3 * (vpitch - j);
+			memcpy(data, fontdata, j);
+			memset(data + j, 0, 3 * vpitch - j);
+			data += 3 * vpitch;
+			fontdata += j;
 		}
 	} else {
 		j = vc->vc_font.height * 4;
@@ -2486,6 +2501,8 @@ static int fbcon_do_set_font(struct vc_data *vc, int w, int h, int charcount,
 		rows = FBCON_SWAP(par->rotate, info->var.yres, info->var.xres);
 		cols /= w;
 		rows /= h;
+		cols = max_t(int, 1, cols - 2 * (int)fbcon_cell_padding(par));
+		rows = max_t(int, 1, rows - 2 * (int)fbcon_cell_padding(par));
 		ret = vc_resize(vc, cols, rows);
 		if (ret)
 			goto err_out;
@@ -2760,6 +2777,8 @@ static void fbcon_modechanged(struct fb_info *info)
 		rows = FBCON_SWAP(par->rotate, info->var.yres, info->var.xres);
 		cols /= vc->vc_font.width;
 		rows /= vc->vc_font.height;
+		cols = max_t(int, 1, cols - 2 * (int)fbcon_cell_padding(par));
+		rows = max_t(int, 1, rows - 2 * (int)fbcon_cell_padding(par));
 		vc_resize(vc, cols, rows);
 		updatescrollmode(p, info, vc);
 		scrollback_max = 0;
@@ -2803,6 +2822,8 @@ static void fbcon_set_all_vcs(struct fb_info *info)
 		rows = FBCON_SWAP(par->rotate, info->var.yres, info->var.xres);
 		cols /= vc->vc_font.width;
 		rows /= vc->vc_font.height;
+		cols = max_t(int, 1, cols - 2 * (int)fbcon_cell_padding(par));
+		rows = max_t(int, 1, rows - 2 * (int)fbcon_cell_padding(par));
 		vc_resize(vc, cols, rows);
 	}
 

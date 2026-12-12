@@ -5,6 +5,7 @@
  *  Copyright 2006-2007 Pierre Ossman
  */
 
+#include <linux/export.h>
 #include <linux/scatterlist.h>
 
 #include <linux/mmc/host.h>
@@ -110,6 +111,7 @@ int mmc_io_rw_direct(struct mmc_card *card, int write, unsigned fn,
 {
 	return mmc_io_rw_direct_host(card->host, write, fn, addr, in, out);
 }
+EXPORT_SYMBOL_GPL(mmc_io_rw_direct);
 
 int mmc_io_rw_extended(struct mmc_card *card, int write, unsigned fn,
 	unsigned addr, int incr_addr, u8 *buf, unsigned blocks, unsigned blksz)

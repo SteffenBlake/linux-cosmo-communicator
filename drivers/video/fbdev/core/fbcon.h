@@ -229,4 +229,11 @@ extern void fbcon_set_rotate(struct fbcon_par *par);
 #define fbcon_set_rotate(x) do {} while(0)
 #endif /* CONFIG_FRAMEBUFFER_CONSOLE_ROTATION */
 
+/* Opt-in padding currently applies to the Cosmo's 270-degree fbcon path. */
+extern unsigned int fbcon_padding;
+static inline unsigned int fbcon_cell_padding(const struct fbcon_par *par)
+{
+	return par->rotate == FB_ROTATE_CCW ? fbcon_padding : 0;
+}
+
 #endif /* _VIDEO_FBCON_H */

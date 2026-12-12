@@ -67,10 +67,10 @@ static void ccw_bmove(struct vc_data *vc, struct fb_info *info, int sy,
 	struct fb_copyarea area;
 	u32 vyres = GETVYRES(par->p, info);
 
-	area.sx = sy * vc->vc_font.height;
-	area.sy = vyres - ((sx + width) * vc->vc_font.width);
-	area.dx = dy * vc->vc_font.height;
-	area.dy = vyres - ((dx + width) * vc->vc_font.width);
+	area.sx = (sy + fbcon_padding) * vc->vc_font.height;
+	area.sy = vyres - ((sx + width + fbcon_padding) * vc->vc_font.width);
+	area.dx = (dy + fbcon_padding) * vc->vc_font.height;
+	area.dy = vyres - ((dx + width + fbcon_padding) * vc->vc_font.width);
 	area.width = height * vc->vc_font.height;
 	area.height  = width * vc->vc_font.width;
 
@@ -85,8 +85,8 @@ static void ccw_clear(struct vc_data *vc, struct fb_info *info, int sy,
 	u32 vyres = GETVYRES(par->p, info);
 
 	region.color = bg;
-	region.dx = sy * vc->vc_font.height;
-	region.dy = vyres - ((sx + width) * vc->vc_font.width);
+	region.dx = (sy + fbcon_padding) * vc->vc_font.height;
+	region.dy = vyres - ((sx + width + fbcon_padding) * vc->vc_font.width);
 	region.height = width * vc->vc_font.width;
 	region.width = height * vc->vc_font.height;
 	region.rop = ROP_COPY;
@@ -146,8 +146,8 @@ static void ccw_putcs(struct vc_data *vc, struct fb_info *info,
 
 	image.fg_color = fg;
 	image.bg_color = bg;
-	image.dx = yy * vc->vc_font.height;
-	image.dy = vyres - ((xx + count) * vc->vc_font.width);
+	image.dx = (yy + fbcon_padding) * vc->vc_font.height;
+	image.dy = vyres - ((xx + count + fbcon_padding) * vc->vc_font.width);
 	image.width = vc->vc_font.height;
 	image.depth = 1;
 
@@ -190,6 +190,34 @@ static void ccw_putcs(struct vc_data *vc, struct fb_info *info,
 static void ccw_clear_margins(struct vc_data *vc, struct fb_info *info,
 			      int color, int bottom_only)
 {
+	if (fbcon_padding) {
+		/* Physical x runs down the text rows; physical y runs backwards
+		 * across the columns. Preserve a full glyph cell on every edge.
+		 */
+		unsigned int left = vc->vc_font.height * fbcon_padding;
+		unsigned int right = left + vc->vc_rows * vc->vc_font.height;
+		unsigned int top = info->var.yres -
+			(vc->vc_cols + fbcon_padding) * vc->vc_font.width;
+		unsigned int bottom = info->var.yres -
+			fbcon_padding * vc->vc_font.width;
+		struct fb_fillrect border = { .color = color, .rop = ROP_COPY };
+
+		border.width = left;
+		border.height = info->var.yres;
+		info->fbops->fb_fillrect(info, &border);
+		border.dx = right;
+		border.width = info->var.xres - right;
+		info->fbops->fb_fillrect(info, &border);
+		border.dx = 0;
+		border.width = info->var.xres;
+		border.height = top;
+		info->fbops->fb_fillrect(info, &border);
+		border.dy = bottom;
+		border.height = info->var.yres - bottom;
+		info->fbops->fb_fillrect(info, &border);
+		return;
+	}
+
 	unsigned int cw = vc->vc_font.width;
 	unsigned int ch = vc->vc_font.height;
 	unsigned int rw = info->var.yres - (vc->vc_cols*cw);
@@ -273,8 +301,8 @@ static void ccw_cursor(struct vc_data *vc, struct fb_info *info, bool enable,
 		cursor.set |= FB_CUR_SETSIZE;
 	}
 
-	dx = y * vc->vc_font.height;
-	dy = vyres - ((vc->state.x + 1) * vc->vc_font.width);
+	dx = (y + fbcon_padding) * vc->vc_font.height;
+	dy = vyres - ((vc->state.x + 1 + fbcon_padding) * vc->vc_font.width);
 
 	if (par->cursor_state.image.dx != dx ||
 	    par->cursor_state.image.dy != dy ||

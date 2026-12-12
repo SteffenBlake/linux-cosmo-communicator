@@ -321,11 +321,9 @@
 		};
 	};
 
-	ports {
-		port {
-			dsi_out: endpoint {
-				remote-endpoint = <&panel_in>;
-			};
+	port {
+		dsi_out: endpoint {
+			remote-endpoint = <&panel_in>;
 		};
 	};
 };
@@ -888,3 +886,12 @@
 		};
 	};
 };
+
+#include "pennyos-power-key.dtsi"
+#include "pennyos-lid-keys.dtsi"
+#include "pennyos-kbd-backlight.dtsi"
+#include "pennyos-leds.dtsi"
+#include "pennyos-consys.dtsi"
+#include "pennyos-battery.dtsi"
+#include "mt6771-mtk-lk-compat.dtsi"
+#include "cosmos-nt36672.dtsi"

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config MTK_COMBO
+	tristate "MediaTek MT6771 radio drivers for Cosmo Communicator"
+	depends on ARM64 && ARCH_MEDIATEK && OF && CFG80211
+	depends on m
+	help
+	  Build the shared connectivity controller and Gen3 WLAN driver
+	  from the source repositories referenced by this kernel.
+
+if MTK_COMBO
+
+config MACH_MT6771
+	bool
+	default y
+
+config MTK_PMIC_NEW_ARCH
+	bool
+	default y
+
+config MTK_PLATFORM
+	string
+	default "mt6771"
+
+config MTK_COMBO_CHIP
+	string
+	default "CONSYS_6771"
+
+config MTK_BTIF
+	bool
+	default y
+
+config MTK_COMBO_WIFI
+	bool
+	default y
+
+endif
