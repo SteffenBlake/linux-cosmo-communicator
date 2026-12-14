@@ -1388,4 +1388,11 @@ config TOUCHSCREEN_HIMAX_HX83112B
 	  To compile this driver as a module, choose M here: the
 	  module will be called himax_hx83112b.
 
+config TOUCHSCREEN_PLANET_NT36XXX
+	tristate "Planet Cosmo Novatek NT36xxx touchscreen"
+	depends on I2C && OF && DRM_PANEL && GPIOLIB
+	help
+	  Support the Novatek touchscreen fitted to NT36672 Cosmo displays.
+	  The OEM submodule supplies chip identities and memory maps.
+
 endif

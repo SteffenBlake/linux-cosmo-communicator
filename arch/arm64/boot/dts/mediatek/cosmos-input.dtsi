@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR MIT)
+/ {
+	vibrator {
+		compatible = "regulator-haptic";
+		haptic-supply = <&mt6358_vibr_reg>;
+		min-microvolt = <2800000>;
+		max-microvolt = <2800000>;
+	};
+
+	codi-wake {
+		compatible = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&codi_wake_pins>;
+
+		wake {
+			label = "CoDi wake";
+			interrupt-parent = <&pio>;
+			interrupts = <7 IRQ_TYPE_EDGE_RISING>;
+			linux,code = <KEY_WAKEUP>;
+			wakeup-source;
+		};
+	};
+};
+
+&i2c0 {
+	clock-frequency = <400000>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	touchscreen@62 {
+		compatible = "planet,cosmocom-nt36xxx";
+		reg = <0x62>;
+		interrupt-parent = <&pio>;
+		interrupts = <9 IRQ_TYPE_EDGE_RISING>;
+		reset-gpios = <&pio 156 GPIO_ACTIVE_LOW>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&novatek_touch_pins>;
+		panel = <&panel>;
+		touchscreen-inverted-x;
+		touchscreen-swapped-x-y;
+	};
+};
+
+&pio {
+	novatek_touch_pins: novatek-touch-pins {
+		interrupt {
+			pinmux = <PINMUX_GPIO9__FUNC_GPIO9>;
+			input-enable;
+			bias-pull-up;
+		};
+
+		reset {
+			pinmux = <PINMUX_GPIO156__FUNC_GPIO156>;
+			output-high;
+		};
+	};
+
+	codi_wake_pins: codi-wake-pins {
+		pins {
+			pinmux = <PINMUX_GPIO7__FUNC_GPIO7>;
+			input-enable;
+			bias-pull-down;
+		};
+	};
+};

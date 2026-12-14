@@ -106,3 +106,10 @@ endif
 obj-$(CONFIG_DRM_PANEL_PLANET_NT36672) += vendor/planet-cosmo/linux-port/display/
 
 obj-$(CONFIG_MTK_COMBO) += vendor/mediatek-platform/linux-port/
+
+ifneq ($(filter y m,$(CONFIG_TOUCHSCREEN_PLANET_NT36XXX)),)
+ifeq ($(wildcard $(srctree)/vendor/planet-cosmo/linux-port/input/Kbuild),)
+$(error Missing Planet touchscreen source; initialize kernel submodules)
+endif
+endif
+obj-$(CONFIG_TOUCHSCREEN_PLANET_NT36XXX) += vendor/planet-cosmo/linux-port/input/

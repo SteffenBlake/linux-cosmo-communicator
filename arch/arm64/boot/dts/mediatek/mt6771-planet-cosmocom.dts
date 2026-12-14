@@ -689,9 +689,11 @@
 	pinctrl-0 = <&usb_default_pins>;
 	status = "okay";
 	mediatek,u3p-dis-msk = <1>;
-	/* pennyos debug: force unconditional peripheral so the USB gadget (ttyGS0)
-	   is a reliable "reached USB init" signal, decoupled from mt6370 TCPC/role-switch */
-	dr_mode = "peripheral";
+	dr_mode = "otg";
+	usb-role-switch;
+	role-switch-default-mode = "peripheral";
+	mediatek,force-vbus;
+	vbus-supply = <&mt6370_otg_vbus>;
 	vusb33-supply = <&mt6358_vusb_reg>;
 	wakeup-source;
 
@@ -895,3 +897,5 @@
 #include "pennyos-battery.dtsi"
 #include "mt6771-mtk-lk-compat.dtsi"
 #include "cosmos-nt36672.dtsi"
+
+#include "cosmos-input.dtsi"

@@ -133,6 +133,10 @@ properties:
       It's considered valid for compatibility reasons, not allowed for
       new bindings, and use "usb-role-switch" property instead.
 
+  mediatek,force-vbus:
+    type: boolean
+    description: Force the gadget VBUS-valid signal on boards with external cable detection.
+
   usb-role-switch:
     $ref: /schemas/types.yaml#/definitions/flag
     description: Support role switch.
