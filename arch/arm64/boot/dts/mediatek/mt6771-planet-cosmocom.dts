@@ -699,6 +699,7 @@
 
 &mmc1 {
 	status = "okay";
+	disable-wp;
 	no-sdio;
 	no-mmc;
 	pinctrl-names = "default", "state_uhs";
