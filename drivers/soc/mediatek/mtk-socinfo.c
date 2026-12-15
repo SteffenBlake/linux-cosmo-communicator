@@ -42,6 +42,11 @@ struct socinfo_data {
 
 static const char *cell_names[MAX_CELLS] = {"socinfo-data1", "socinfo-data2"};
 
+static struct socinfo_data mt6771_socinfo = {
+	.soc_name = "MT6771",
+	.marketing_name = "MT6771",
+};
+
 static struct socinfo_data socinfo_data_table[] = {
 	MTK_SOCINFO_ENTRY("MT8173", "MT8173V/AC", "MT8173", 0x6CA20004, 0x10000000),
 	MTK_SOCINFO_ENTRY("MT8183", "MT8183V/AZA", "Kompanio 500", 0x00010043, 0x00000840),
@@ -69,8 +74,11 @@ static int mtk_socinfo_create_socinfo_node(struct mtk_socinfo *mtk_socinfop)
 	if (!attrs)
 		return -ENOMEM;
 
-	snprintf(machine, sizeof(machine), "%s (%s)", mtk_socinfop->socinfo_data->marketing_name,
-		mtk_socinfop->socinfo_data->soc_name);
+	if (!strcmp(mtk_socinfop->socinfo_data->marketing_name, mtk_socinfop->socinfo_data->soc_name))
+		snprintf(machine, sizeof(machine), "%s", mtk_socinfop->socinfo_data->soc_name);
+	else
+		snprintf(machine, sizeof(machine), "%s (%s)", mtk_socinfop->socinfo_data->marketing_name,
+			 mtk_socinfop->socinfo_data->soc_name);
 	attrs->family = soc_manufacturer;
 	attrs->machine = machine;
 
@@ -118,6 +126,11 @@ static int mtk_socinfo_get_socinfo_data(struct mtk_socinfo *mtk_socinfop)
 	u32 cell_data[MAX_CELLS] = {0};
 	bool match_socinfo;
 	int match_socinfo_index = -1;
+
+	if (of_machine_is_compatible("mediatek,mt6771")) {
+		mtk_socinfop->socinfo_data = &mt6771_socinfo;
+		return 0;
+	}
 
 	for (i = 0; i < MAX_CELLS; i++) {
 		cell_data[i] = mtk_socinfo_read_cell(mtk_socinfop->dev, cell_names[i]);

@@ -42,3 +42,8 @@
 		/delete-node/ idle-states;
 	};
 };
+
+/* SVS requires the CPU operating-point tables removed above. */
+&svs {
+	status = "disabled";
+};

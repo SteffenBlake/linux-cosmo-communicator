@@ -34,6 +34,13 @@
 		#size-cells = <2>;
 		ranges;
 
+		/* Android ramoops console: 0x54410000 + 0xe0000 - 2 * 0x40000 - 0x1000 - 0x10000. */
+		ramoops@5445f000 {
+			compatible = "ramoops";
+			reg = <0 0x5445f000 0 0x40000>;
+			console-size = <0x40000>;
+		};
+
 		scp_mem_reserved: scp@50000000 {
                         compatible = "shared-dma-pool";
 			reg = <0 0x50000000 0 0x140000>;
@@ -134,36 +141,42 @@
 		led-6 {
 			gpios = <&aw9523_led 7 GPIO_ACTIVE_LOW>;
 			function = LED_FUNCTION_INDICATOR;
+			function-enumerator = <0>;
 			color = <LED_COLOR_ID_RED>;
 		};
 
 		led-7 {
 			gpios = <&aw9523_led 8 GPIO_ACTIVE_LOW>;
 			function = LED_FUNCTION_INDICATOR;
+			function-enumerator = <0>;
 			color = <LED_COLOR_ID_GREEN>;
 		};
 
 		led-8 {
 			gpios = <&aw9523_led 9 GPIO_ACTIVE_LOW>;
 			function = LED_FUNCTION_INDICATOR;
+			function-enumerator = <0>;
 			color = <LED_COLOR_ID_BLUE>;
 		};
 
 		led-9 {
 			gpios = <&aw9523_led 11 GPIO_ACTIVE_LOW>;
 			function = LED_FUNCTION_INDICATOR;
+			function-enumerator = <1>;
 			color = <LED_COLOR_ID_RED>;
 		};
 
 		led-10 {
 			gpios = <&aw9523_led 12 GPIO_ACTIVE_LOW>;
 			function = LED_FUNCTION_INDICATOR;
+			function-enumerator = <1>;
 			color = <LED_COLOR_ID_GREEN>;
 		};
 
 		led-11 {
 			gpios = <&aw9523_led 13 GPIO_ACTIVE_LOW>;
 			function = LED_FUNCTION_INDICATOR;
+			function-enumerator = <1>;
 			color = <LED_COLOR_ID_BLUE>;
 		};
 	};
@@ -508,7 +521,18 @@
 			compatible = "mediatek,mt6370-charger";
 			interrupts = <68>, <48>, <6>;
 			interrupt-names = "uvp_d_evt", "attach_i", "mivr";
-			io-channels = <&mt6370_adc MT6370_CHAN_IBUS>;
+			/* The charger indexes ADC channels in binding order. */
+			io-channels = <&mt6370_adc MT6370_CHAN_VBUSDIV5>,
+				      <&mt6370_adc MT6370_CHAN_VBUSDIV2>,
+				      <&mt6370_adc MT6370_CHAN_VSYS>,
+				      <&mt6370_adc MT6370_CHAN_VBAT>,
+				      <&mt6370_adc MT6370_CHAN_TS_BAT>,
+				      <&mt6370_adc MT6370_CHAN_IBUS>,
+				      <&mt6370_adc MT6370_CHAN_IBAT>,
+				      <&mt6370_adc MT6370_CHAN_CHG_VDDP>,
+				      <&mt6370_adc MT6370_CHAN_TEMP_JC>;
+			io-channel-names = "vbusdiv5", "vbusdiv2", "vsys", "vbat", "ts_bat",
+					   "ibus", "ibat", "chg_vddp", "temp_jc";
 
 			mt6370_otg_vbus: usb-otg-vbus-regulator {
 				regulator-name = "mt6370-usb-otg-vbus";
@@ -639,6 +663,18 @@
 	};
 };
 
+&pmic {
+	interrupts-extended = <&pio 182 IRQ_TYPE_LEVEL_HIGH>;
+};
+
+&mfg_async {
+	domain-supply = <&mt6358_vsram_gpu_reg>;
+};
+
+&mfg {
+	domain-supply = <&mt6358_vgpu_reg>;
+};
+
 &mmc0 {
 	status = "okay";
 	pinctrl-names = "default", "state_uhs";
@@ -663,6 +699,8 @@
 
 &mmc1 {
 	status = "okay";
+	no-sdio;
+	no-mmc;
 	pinctrl-names = "default", "state_uhs";
 	pinctrl-0 = <&mmc1_pins_default>;
 	pinctrl-1 = <&mmc1_pins_uhs>;

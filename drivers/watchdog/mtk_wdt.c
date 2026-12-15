@@ -295,7 +295,7 @@ static void mtk_wdt_init(struct watchdog_device *wdt_dev)
 
 	wdt_base = mtk_wdt->wdt_base;
 	mode = readl(wdt_base + WDT_MODE);
-	pr_info("pennyos: mtk_wdt MODE at handoff = 0x%08x (%s)\n", mode,
+	dev_info(wdt_dev->parent, "MODE at handoff = 0x%08x (%s)\n", mode,
 		mode & WDT_MODE_EN ? "armed" : "disarmed -> arming");
 
 	if (mode & WDT_MODE_EN) {
